@@ -1,0 +1,16 @@
+version: 2
+
+models:
+  - name: daily_weather_summary
+    description: "One row per day for San Francisco: temperature range, rain, and daylight hours."
+    columns:
+      - name: day
+        tests:
+          - not_null
+          - unique
+      - name: high_f
+        tests:
+          - not_null
+      - name: low_f
+        tests:
+          - not_null

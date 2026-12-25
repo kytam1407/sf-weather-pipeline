@@ -1,0 +1,31 @@
+version: 2
+
+models:
+  - name: stg_sf_hourly
+    description: "Latest hourly forecast for San Francisco, one row per hour."
+    columns:
+      - name: hour_ts
+        description: "The hour the forecast applies to."
+        tests:
+          - not_null
+          - unique
+      - name: temp_f
+        tests:
+          - not_null
+      - name: rain_in
+        tests:
+          - not_null
+
+  - name: stg_sf_daily
+    description: "Sunrise and sunset times for San Francisco, one row per day."
+    columns:
+      - name: day
+        tests:
+          - not_null
+          - unique
+      - name: sunrise
+        tests:
+          - not_null
+      - name: sunset
+        tests:
+          - not_null
