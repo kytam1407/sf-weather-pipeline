@@ -2,12 +2,7 @@
 
 A small end-to-end data pipeline I built to learn data engineering. It pulls a 14-day San Francisco weather forecast from a public API every day, stores it in Postgres, and turns it into a daily summary table with dbt.
 
-## How it works
-stop
-cat > README.md << 'EOF'
-# SF Weather Pipeline
-
-A small end-to-end data pipeline I built to learn data engineering. It pulls a 14-day San Francisco weather forecast from a public API every day, stores it in Postgres, and turns it into a daily summary table with dbt.
+![Airflow DAG run](docs/airflow-dag.png)
 
 ## How it works
 
@@ -27,6 +22,7 @@ Airflow 3 (Docker Compose), PostgreSQL 16, dbt Core with the Postgres adapter, P
 - dags/sf_weather.py: the Airflow DAG (extract and load)
 - docker-compose.override.yaml: adds the warehouse Postgres container to Airflow's compose file
 - dbt/: the dbt project (staging models, daily summary mart, tests)
+- docs/: screenshots
 
 ## Running it locally
 
