@@ -15,5 +15,10 @@ services:
       retries: 5
     restart: always
 
+  airflow-worker:
+    volumes:
+      - ./dbt:/opt/airflow/dbt
+      - ./dbt_profiles:/opt/airflow/dbt_profiles
+
 volumes:
   warehouse-db-volume:

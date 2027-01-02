@@ -1,0 +1,12 @@
+weather_dbt:
+  target: dev
+  outputs:
+    dev:
+      type: postgres
+      host: warehouse-db
+      port: 5432
+      user: warehouse
+      password: warehouse
+      dbname: warehouse
+      schema: analytics
+      threads: 4

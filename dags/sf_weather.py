@@ -2,11 +2,16 @@ import requests
 from datetime import datetime
 from airflow.sdk import dag, task
 from airflow.providers.postgres.hooks.postgres import PostgresHook
+from airflow.providers.standard.operators.bash import BashOperator
 
 URL = ("https://api.open-meteo.com/v1/forecast?latitude=37.7749&longitude=-122.4194"
        "&daily=sunset,sunrise&hourly=temperature_2m,rain&models=ncep_gfs_seamless"
        "&timezone=America%2FLos_Angeles&forecast_days=14"
        "&wind_speed_unit=mph&temperature_unit=fahrenheit&precipitation_unit=inch")
+
+DBT = ("cd /opt/airflow/dbt && /home/airflow/dbt_venv/bin/dbt {cmd} "
+       "--profiles-dir /opt/airflow/dbt_profiles "
+       "--target-path /tmp/dbt_target --log-path /tmp/dbt_logs")
 
 
 @dag(
@@ -51,7 +56,6 @@ def sf_weather_daily():
                 PRIMARY KEY (forecast_date, ts));
         """)
 
-        # Latest forecast: overwrite existing hours, add new ones
         h = data["hourly"]
         for ts, t, rain in zip(h["time"], h["temperature_2m"], h["rain"]):
             hook.run("""
@@ -72,7 +76,6 @@ def sf_weather_daily():
                     loaded_at = now();
             """, parameters=(day, sr, ss))
 
-        # History: snapshot of today's forecast (one set of rows per day)
         hook.run("""
             INSERT INTO sf_hourly_history (forecast_date, ts, temp_f, rain_in)
             SELECT CURRENT_DATE, ts, temp_f, rain_in FROM sf_hourly
@@ -82,7 +85,11 @@ def sf_weather_daily():
                 loaded_at = now();
         """)
 
-    load(extract())
+    dbt_run = BashOperator(task_id="dbt_run", bash_command=DBT.format(cmd="run"))
+    dbt_test = BashOperator(task_id="dbt_test", bash_command=DBT.format(cmd="test"))
+
+    loaded = load(extract())
+    loaded >> dbt_run >> dbt_test
 
 
 sf_weather_daily()
